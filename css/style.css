@@ -2,28 +2,35 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --c-primary:      #E4232B;
+  --c-primary:      #cc312d;
   --c-primary-soft: #FDEEEF;
-  --c-text:         #2E2E2E;
-  --c-muted:        #9AA0A6;
-  --c-field:        #F3F4F6;
-  --c-border:       #EDEDED;
+  --c-text:         #151310;
+  --c-muted:        #606060;
+  --c-field:        #f7f7f7;
+  --c-border:       #ebebeb;
+  --c-border-2:     #e6e6e6;
   --c-white:        #FFFFFF;
+
+  --font: 'Vazirmatn', Tahoma, sans-serif;
 
   --r-sm: .8rem;
   --r-md: 1.2rem;
+  --r-lg: 1.6rem;
+  --r-xl: 2rem;
   --r-full: 100rem;
 }
 
 html { font-size: 62.5%; }
 
 body {
-  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  font-family: var(--font);
   font-size: 1.4rem;
   line-height: 1.9;
   color: var(--c-text);
   background: var(--c-white);
-  padding: 4rem 2rem;
+  padding: 2rem 1.2rem;
+  /* Persian digit variant + calt off, matching the Figma spec */
+  font-feature-settings: "ss01" 1, "ss02" 1, "ss03" 1, "calt" 0;
 }
 
 img { max-width: 100%; display: block; }
@@ -38,12 +45,19 @@ button, input, select, textarea {
 }
 button { cursor: pointer; }
 
+/* Focus */
+:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+  border-radius: .4rem;
+}
+
 /* ============ Decorative Frame ============ */
 .frame {
   position: relative;
   max-width: 116rem;
   margin-inline: auto;
-  padding: 3rem;
+  padding: 2rem 1.2rem;
 }
 .frame::before,
 .frame::after {
@@ -57,11 +71,18 @@ button { cursor: pointer; }
 .frame::after  { top: 0; left: 0; width: 55%; height: 1px; }
 
 /* ============ Layout ============ */
+/* Mobile first: single column, form on top, summary below. */
 .checkout {
   display: grid;
-  grid-template-columns: 1fr 32rem;
+  grid-template-columns: 1fr;
   gap: 3rem;
   align-items: start;
+  min-width: 0;
+}
+
+.userinfo,
+.order {
+  min-width: 0;
 }
 
 /* ============ Right: User Info ============ */
@@ -107,10 +128,13 @@ button { cursor: pointer; }
 /* ============ Fields ============ */
 .fields {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr;
   gap: 1.4rem 2rem;
+  min-width: 0;
 }
 .field--full { grid-column: 1 / -1; }
+
+.field { min-width: 0; }
 
 .field__label {
   display: block;
@@ -121,13 +145,14 @@ button { cursor: pointer; }
 
 .field__input {
   width: 100%;
+  min-width: 0;
   height: 4rem;
   padding: 0 1.4rem;
   background: var(--c-field);
   border: 1px solid transparent;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-full);
   font-size: 1.3rem;
-  text-align: center;            /* برای راست‌چین کردن متن، این خط را حذف کن */
+  text-align: right;
   transition: border-color .2s, background .2s;
 }
 .field__input::placeholder { color: var(--c-muted); }
@@ -146,7 +171,7 @@ button { cursor: pointer; }
 }
 
 /* Select با فلش سفارشی */
-.select { position: relative; }
+.select { position: relative; min-width: 0; }
 .select__input { appearance: none; padding-left: 3.2rem; cursor: pointer; }
 .select::after {
   content: "";
@@ -183,8 +208,9 @@ button { cursor: pointer; }
 /* ============ Shipping ============ */
 .shipping {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr;
   gap: 1.6rem;
+  min-width: 0;
 }
 
 .ship {
@@ -194,9 +220,10 @@ button { cursor: pointer; }
   height: 4.4rem;
   padding: 0 1.4rem;
   border: 1px solid var(--c-border);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-full);
   cursor: pointer;
   transition: border-color .2s, background .2s;
+  min-width: 0;
 }
 .ship:hover { border-color: var(--c-primary); }
 .ship--active {
@@ -399,22 +426,25 @@ button { cursor: pointer; }
   color: #fff;
   font-size: 1.3rem;
   font-weight: 700;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-full);
   transition: background .25s, transform .15s;
 }
 .btn-pay:hover  { background: #C81C24; }
 .btn-pay:active { transform: scale(.99); }
 
-/* ============ Responsive ============ */
-@media (max-width: 992px) {
-  .checkout { grid-template-columns: 1fr; }
-  .order { max-width: 42rem; margin-inline: auto; width: 100%; }
+/* ============ Responsive (mobile-first) ============ */
+@media (min-width: 560px) {
+  .fields,
+  .shipping { grid-template-columns: repeat(2, 1fr); }
 }
 
-@media (max-width: 600px) {
-  body { padding: 2rem 1.2rem; }
-  .frame { padding: 2rem 1.2rem; }
-  .fields,
-  .shipping { grid-template-columns: 1fr; }
-  .field__input { text-align: right; }
+@media (min-width: 992px) {
+  body { padding: 4rem 2rem; }
+  .frame { padding: 3rem; }
+  .checkout { grid-template-columns: 1fr 32rem; }
+  .order { position: sticky; top: 3rem; }
+}
+
+@media (min-width: 1200px) {
+  .checkout { grid-template-columns: 1fr 36rem; }
 }
